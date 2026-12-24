@@ -81,6 +81,9 @@ import Testing
     @Test(arguments: kinds) func aDeletedFolderLeavesTheNewOneOfItsName(kind: String) throws {
         let disk = try Disk(kind)
         let old = try disk.folder("Old")
+        // Made a while ago, as a folder with a window open usually was. FAT gives a deleted folder's
+        // number to the next one made, and only knows when one was made to 2 seconds.
+        try FileManager.default.setAttributes([.creationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: old.path)
         let location = try #require(FolderInspector.Location(of: old))
         try FileManager.default.removeItem(at: old)
         _ = try disk.folder("Other")

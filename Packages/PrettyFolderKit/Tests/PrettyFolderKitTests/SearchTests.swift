@@ -219,15 +219,18 @@ import os
         let started = Date()
         let watch = FolderSpotlightWatch { files in heard.withLock { $0 += files } }
         #expect(Date().timeIntervalSince(started) < 0.2, "the main thread didn't wait for Spotlight")
-        try await Task.sleep(for: .seconds(2))
-        let folder = try disk.folder("Copy")
-        FileManager.default.createFile(atPath: FolderInspector.iconFileURL(for: folder).path, contents: Data())
-        let iconFile = FolderInspector.iconFileURL(for: folder).resolvingSymlinksInPath().path
-        let deadline = Date().addingTimeInterval(60)
+        // Another copy every 10 seconds until one is heard of: Spotlight can miss what happens on a
+        // new disk while it is still busy with it.
+        var iconFiles = Set<String>()
         var isHeard = false
-        while !isHeard, Date() < deadline {
+        for tick in 0..<600 where !isHeard {
             try await Task.sleep(for: .milliseconds(100))
-            isHeard = heard.withLock { $0 }.contains { $0.resolvingSymlinksInPath().path == iconFile }
+            if tick % 100 == 20 {
+                let iconFile = FolderInspector.iconFileURL(for: try disk.folder("Copy \(iconFiles.count + 1)"))
+                FileManager.default.createFile(atPath: iconFile.path, contents: Data())
+                iconFiles.insert(iconFile.resolvingSymlinksInPath().path)
+            }
+            isHeard = heard.withLock { $0 }.contains { iconFiles.contains($0.resolvingSymlinksInPath().path) }
         }
         #expect(isHeard, "after \(Int(Date().timeIntervalSince(started))) s")
         withExtendedLifetime(watch) {}
