@@ -115,7 +115,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             menu.addItem(MenuActionItem.make(title: String(localized: "Turn On the Finder Menu…"), handler: { finderExtension.enable() }))
         }
         if offers.accessibility {
-            menu.addItem(MenuActionItem.make(title: String(localized: "Allow Accessibility…"), handler: { permission.request() }))
+            menu.addItem(MenuActionItem.make(title: "\(permission.offer)…", handler: { permission.request() }))
         }
         if let newer = UpdateChecker.shared.newer {
             menu.addItem(MenuActionItem.make(title: String(localized: "Download PrettyFolder \(newer.description)…")) { UpdateChecker.shared.openReleasePage() })

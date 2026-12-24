@@ -181,7 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         // Windows floated above Finder while the app couldn't come forward (see AppActivation).
-        for window in NSApp.windows where window.level == .floating && !(window is OverlayPanel) {
+        for window in NSApp.windows where window.level == .floating && !(window is OverlayPanel || window is AccessGuide) {
             window.level = .normal
         }
     }

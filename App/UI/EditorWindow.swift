@@ -436,7 +436,7 @@ private struct SetupBar: View {
                         }
                         if permission.isGranted == false {
                             Button { permission.request() } label: {
-                                Label("Allow Accessibility", systemImage: "hand.point.up.left")
+                                Label(permission.offer, systemImage: "hand.point.up.left")
                             }
                             .help("Lets PrettyFolder see which folder is under the pointer, for Set as Icon and the buttons on folders. Nothing else is read.")
                         }

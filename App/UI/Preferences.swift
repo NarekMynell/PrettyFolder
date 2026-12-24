@@ -56,7 +56,7 @@ struct PreferencesView: View {
                     LabeledContent("Finder Menu") {
                         SetupState(isOn: finderExtension.needsTurningOn ? false : finderExtension.isEnabled, offTitle: "Turn On") { finderExtension.enable() }
                     }
-                    LabeledContent("Accessibility") {
+                    LabeledContent(permission.name) {
                         SetupState(isOn: permission.isGranted, offTitle: "Allow") { permission.request() }
                     }
                 }

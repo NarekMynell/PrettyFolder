@@ -25,6 +25,7 @@ final class HoverWatcher {
     private let log = Logger(subsystem: "com.narekmynell.PrettyFolder", category: "Hover")
 
     private var monitors: [Any] = []
+    private var movesMonitor: Any?
     private var lastMove: (point: NSPoint, time: TimeInterval)?
     /// A folder's icon and its area on screen.
     private typealias Hovered = (item: FinderItem, zone: NSRect)
@@ -48,6 +49,7 @@ final class HoverWatcher {
     private var generation = 0
     // Only touched on the main thread; removing observers is thread-safe.
     nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
+    nonisolated(unsafe) private var menuObservers: [NSObjectProtocol] = []
 
     init(finder: FinderProcess, accessibility: FinderAccessibility, buttons: HoverButtonsController, manager: FolderImageManager) {
         self.finder = finder
@@ -59,6 +61,7 @@ final class HoverWatcher {
 
     deinit {
         observers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
+        menuObservers.forEach(NotificationCenter.default.removeObserver)
     }
 
     var isRunning: Bool { !monitors.isEmpty }
@@ -72,11 +75,17 @@ final class HoverWatcher {
                 MainActor.assumeIsolated { self?.reset() }
             })
         }
-        if let moved = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] _ in
-            MainActor.assumeIsolated { self?.pointerMoved() }
-        }) {
-            monitors.append(moved)
-        }
+        watchMoves()
+        // From macOS 27.3, moves over the app's own menu come here instead of to the menu, whose
+        // highlight then lags behind the pointer and skips items.
+        menuObservers = [
+            NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { [weak self] _ in
+                MainActor.assumeIsolated { self?.stopWatchingMoves() }
+            },
+            NotificationCenter.default.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: nil) { [weak self] _ in
+                MainActor.assumeIsolated { self?.watchMoves() }
+            },
+        ]
         // Anything that can move icons around invalidates what we know.
         let resetting: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel, .leftMouseDragged]
         if let other = NSEvent.addGlobalMonitorForEvents(matching: resetting, handler: { [weak self] _ in
@@ -89,9 +98,24 @@ final class HoverWatcher {
     func stop() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors.removeAll()
+        stopWatchingMoves()
+        menuObservers.forEach(NotificationCenter.default.removeObserver)
+        menuObservers.removeAll()
         observers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
         observers.removeAll()
         reset()
+    }
+
+    private func watchMoves() {
+        guard movesMonitor == nil else { return }
+        movesMonitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
+            MainActor.assumeIsolated { self?.pointerMoved() }
+        }
+    }
+
+    private func stopWatchingMoves() {
+        if let movesMonitor { NSEvent.removeMonitor(movesMonitor) }
+        movesMonitor = nil
     }
 
     private func reset() {

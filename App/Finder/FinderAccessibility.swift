@@ -32,17 +32,16 @@ nonisolated struct FinderItem: Equatable, Sendable {
 /// and never on the main thread. Calls time out quickly instead of hanging if Finder is busy.
 nonisolated final class FinderAccessibility: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.narekmynell.PrettyFolder.finder-accessibility", qos: .userInteractive)
-    private let systemWide: AXUIElement
     private let log = Logger(subsystem: "com.narekmynell.PrettyFolder", category: "Accessibility")
 
     init() {
-        systemWide = AXUIElementCreateSystemWide()
         // Applies to every element when set on the system-wide one.
-        AXUIElementSetMessagingTimeout(systemWide, 0.25)
+        AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.25)
     }
 
-    /// What Finder shows at `point`, if anything. `answered` is `false` when Finder took too long
-    /// to say, which says nothing about what is there.
+    /// What Finder shows at `point`, if anything, where one of its windows is on top (see
+    /// `FinderProcess.ownsWindow`): what covers them isn't looked at. `answered` is `false` when
+    /// Finder took too long to say, which says nothing about what is there.
     func item(at point: CGPoint, finderPID: pid_t, completion: @escaping @Sendable (_ item: FinderItem?, _ answered: Bool) -> Void) {
         queue.async { [self] in
             let (item, answered) = resolveItem(at: point, finderPID: finderPID)
@@ -55,7 +54,9 @@ nonisolated final class FinderAccessibility: @unchecked Sendable {
 
     private func resolveItem(at point: CGPoint, finderPID: pid_t) -> (item: FinderItem?, answered: Bool) {
         var hit: AXUIElement?
-        let status = AXUIElementCopyElementAtPosition(systemWide, Float(point.x), Float(point.y), &hit)
+        // Asked of Finder, not of the whole system: that takes a permission for all apps from macOS
+        // 27.3 on, where PrettyFolder may have one for Finder alone.
+        let status = AXUIElementCopyElementAtPosition(AXUIElementCreateApplication(finderPID), Float(point.x), Float(point.y), &hit)
         guard status == .success, let hit else {
             log.debug("Hit test at \(point.x, privacy: .public),\(point.y, privacy: .public) failed: \(status.rawValue, privacy: .public)")
             return (nil, status != .cannotComplete)
