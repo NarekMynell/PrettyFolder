@@ -1,6 +1,6 @@
-# Photos
+# Pictures
 
-The photos here come from Wikimedia Commons and are free of copyright restrictions:
+These photos come from Wikimedia Commons and are free of copyright restrictions:
 
 | File | Source | License |
 | --- | --- | --- |
@@ -11,5 +11,7 @@ The photos here come from Wikimedia Commons and are free of copyright restrictio
 | turtle.jpg | [Baby Green Sea Turtle. (11180225963).jpg](https://commons.wikimedia.org/wiki/File:Baby_Green_Sea_Turtle._(11180225963).jpg) | CC0 |
 | peony.jpg | [Grădina Botanică, București, Romania (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Gr%C4%83dina_Botanic%C4%83,_Bucure%C8%99ti,_Romania_(Unsplash).jpg) | CC0 |
 | beach.jpg | [Dream Drive (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Dream_Drive_(Unsplash).jpg) | CC0 |
+
+The axolotl, bolt, flamingo, lagoon and leaf were made for PrettyFolder.
 
 The desktop in the README's animations, `wallpaper.jpg`, is [Snow and sunset at Isolation Lake (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Snow_and_sunset_at_Isolation_Lake_(Unsplash).jpg), CC0.
