@@ -18,6 +18,8 @@ DIST         := dist
 RELEASE_APP  := $(DERIVED)/Build/Products/Release/$(APP_NAME)
 DEBUG_APP    := $(DERIVED)/Build/Products/Debug/$(APP_NAME)
 
+LSREGISTER   := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+
 XCODEBUILD   := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -derivedDataPath $(DERIVED)
 
 .PHONY: build debug test run install uninstall release readme-media icon clean
@@ -41,9 +43,12 @@ install: build
 	-@killall PrettyFolderFinder 2>/dev/null
 	rm -rf "$(INSTALL_DIR)/$(APP_NAME)"
 	ditto "$(RELEASE_APP)" "$(INSTALL_DIR)/$(APP_NAME)"
-	@# Make sure Finder loads the extension from the installed copy, not the build folder.
-	-@pluginkit -r "$(abspath $(RELEASE_APP))/Contents/PlugIns/PrettyFolderFinder.appex" 2>/dev/null
-	-@pluginkit -r "$(abspath $(DEBUG_APP))/Contents/PlugIns/PrettyFolderFinder.appex" 2>/dev/null
+	@# Make sure Finder loads the extension from the installed copy, not the build folder. While
+	@# Launch Services knows the built copies (Xcode tells it), macOS finds their extension again.
+	-@for app in "$(abspath $(RELEASE_APP))" "$(abspath $(DEBUG_APP))"; do \
+		$(LSREGISTER) -u "$$app"; \
+		pluginkit -r "$$app/Contents/PlugIns/PrettyFolderFinder.appex"; \
+	done 2>/dev/null
 	pluginkit -a "$(INSTALL_DIR)/$(APP_NAME)/Contents/PlugIns/PrettyFolderFinder.appex"
 	open "$(INSTALL_DIR)/$(APP_NAME)"
 	@echo "Installed $(INSTALL_DIR)/$(APP_NAME)"
@@ -59,7 +64,6 @@ uninstall:
 # out of Launch Services so Finder doesn't pick its extension up.
 DIST_DERIVED := build/Dist
 DIST_APP     := $(DIST_DERIVED)/Build/Products/Release/$(APP_NAME)
-LSREGISTER   := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 release:
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release -derivedDataPath $(DIST_DERIVED) \
