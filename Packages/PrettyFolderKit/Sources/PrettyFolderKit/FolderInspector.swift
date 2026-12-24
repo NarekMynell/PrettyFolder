@@ -182,11 +182,13 @@ public enum FolderInspector {
             var disk = statfs()
             guard let path, statfs(path, &disk) == 0 else { return nil }
             var found = [CChar](repeating: 0, count: Int(MAXPATHLEN))
-            guard fsgetpath(&found, found.count, &disk.f_fsid, number) > 0 else {
+            // Counts the zero at the end of the path.
+            let length = fsgetpath(&found, found.count, &disk.f_fsid, number)
+            guard length > 1 else {
                 canLookUp = errno != ENOTSUP
                 return nil
             }
-            return URL(fileURLWithPath: String(cString: found), isDirectory: true)
+            return URL(fileURLWithPath: FileManager.default.string(withFileSystemRepresentation: found, length: length - 1), isDirectory: true)
         }
         if canLookUp { return found }
         let items = (try? FileManager.default.contentsOfDirectory(at: neighbors, includingPropertiesForKeys: nil)) ?? []

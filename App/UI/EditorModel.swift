@@ -712,8 +712,8 @@ final class EditorModel {
             alert.addButton(withTitle: count == 1 ? String(localized: "Remove the Picture") : String(localized: "Remove \(count) Pictures"))
             alert.addButton(withTitle: String(localized: "Cancel"))
             alert.buttons.first?.hasDestructiveAction = true
-            alert.beginSheetModal(for: window) { [weak self] response in
-                guard response == .alertFirstButtonReturn, let self, !self.progress.isRunning else { return }
+            alert.beginSheetModal(for: window) { response in
+                guard response == .alertFirstButtonReturn, !self.progress.isRunning else { return }
                 self.progress.start(total: count)
                 let reporter = self.progress.reporter
                 Task {

@@ -135,7 +135,7 @@ enum MainMenu {
         let main = NSMenu()
 
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: String(localized: "Quit PrettyFolder"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(MenuActionItem.make(title: String(localized: "Quit PrettyFolder"), keyEquivalent: "q") { AppDelegate.quit() })
         main.addItem(submenu: appMenu, title: "PrettyFolder")
 
         let edit = NSMenu(title: String(localized: "Edit"))

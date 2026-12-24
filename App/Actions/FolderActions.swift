@@ -215,9 +215,7 @@ final class FolderActions {
             let name = failures.count > 1 ? nil : await onOwnThread(within: 1, otherwise: folder.lastPathComponent) {
                 FileManager.default.displayName(atPath: folder.path)
             }
-            RunLoop.main.perform(inModes: [.default]) { [weak self] in
-                MainActor.assumeIsolated { self?.explain(failures, name: name) }
-            }
+            outsideMenus { self.explain(failures, name: name) }
         }
     }
 
