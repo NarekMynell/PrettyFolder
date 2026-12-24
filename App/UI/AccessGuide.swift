@@ -77,7 +77,7 @@ private struct AccessGuideView: View {
             step(2) { Text("Click **Choose Apps**.") }
             step(3) { Text("Click **+** and choose **Finder**. If a file window opens, press ⇧⌘G there and paste where Finder is.") }
             step(4) { Text("Change **Ask First** next to Finder to **Always**, and click **Done**.") }
-            Text("If Finder can't be chosen, click **Override System Protections** in step 2. PrettyFolder still looks only into Finder.")
+            Text("If Finder can't be chosen, take PrettyFolder off the list with **−**, add it again and click **Override System Protections** instead. It still looks only into Finder.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             HStack {

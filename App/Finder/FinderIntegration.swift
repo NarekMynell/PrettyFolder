@@ -10,7 +10,9 @@ final class FinderIntegration {
     private let manager: FolderImageManager
     private let permission = AccessibilityPermission.shared
     private let finder = FinderProcess()
-    private let accessibility = FinderAccessibility()
+    private let accessibility = FinderAccessibility(refused: {
+        Task { @MainActor in AccessibilityPermission.shared.finderRefused() }
+    })
     private let dropBadge = DropBadgeController()
     private let hoverButtons = HoverButtonsController()
     private lazy var dragWatcher = DragWatcher(finder: finder, accessibility: accessibility, badge: dropBadge)

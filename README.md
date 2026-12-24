@@ -30,7 +30,7 @@
 
 3. In the window that opens, click **Turn On Finder Menu** and **Allow Accessibility** (**Allow Device Control** on macOS 27). PrettyFolder uses it only to see which folder is under the pointer.
 
-   From macOS 27.3 on, the button is **Allow Access to Finder**, and a small window with the steps stays beside System Settings: add PrettyFolder with **+**, click **Choose Apps**, add **Finder** and change **Ask First** to **Always**.
+   From macOS 27.3 on, the button is **Allow Access to Finder**, and a small window with the steps stays beside System Settings: add PrettyFolder with **+**, click **Choose Apps**, add **Finder** and change **Ask First** to **Always**. If macOS keeps showing that PrettyFolder controls Finder, click **ⓘ** next to it in that list and turn off **Live Activity**.
 
 PrettyFolder starts with your Mac and lives in the menu bar. Needs macOS 14 Sonoma or later.
 
@@ -41,7 +41,7 @@ PrettyFolder starts with your Mac and lives in the menu bar. Needs macOS 14 Sono
 - **Picture:** Control-drag, or double-click and drag, moves it too, and so do ⌥ and the arrow keys. ⌘L and ⌘R make quarter turns. On the dial, ⇧ turns in steps of 15° and a double-click makes the picture upright.
 - **Default look:** the one new pictures get. Saving it asks whether the folders using it should change too.
 - **Behind the gear:** open at login, the menu bar icon, the buttons on folders, **Redraw All Pictures** and **Remove All Pictures…**. Backups and clones of a whole Mac are left alone.
-- **Updates:** once a day PrettyFolder asks GitHub for the number of its newest version (nothing else is sent; turn it off behind the gear). When there's a newer one, its menu bar icon gets a dot and its menu a **Download** item. Quit PrettyFolder from its menu, then install the new version the same way. To macOS each version is another app, so it has to be allowed to open and given the permission again.
+- **Updates:** once a day PrettyFolder asks GitHub for the number of its newest version (nothing else is sent; turn it off behind the gear). When there's a newer one, its menu bar icon gets a dot and its menu a **Download** item. Quit PrettyFolder from its menu, then install the new version the same way. To macOS each version is another app, so it has to be allowed to open again, and may need the permission again.
 
 ## Uninstall
 

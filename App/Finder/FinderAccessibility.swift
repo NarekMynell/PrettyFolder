@@ -33,8 +33,11 @@ nonisolated struct FinderItem: Equatable, Sendable {
 nonisolated final class FinderAccessibility: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.narekmynell.PrettyFolder.finder-accessibility", qos: .userInteractive)
     private let log = Logger(subsystem: "com.narekmynell.PrettyFolder", category: "Accessibility")
+    private let refused: @Sendable () -> Void
 
-    init() {
+    /// `refused` is called, on any thread, when Finder doesn't let PrettyFolder ask it anything.
+    init(refused: @escaping @Sendable () -> Void) {
+        self.refused = refused
         // Applies to every element when set on the system-wide one.
         AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.25)
     }
@@ -59,6 +62,7 @@ nonisolated final class FinderAccessibility: @unchecked Sendable {
         let status = AXUIElementCopyElementAtPosition(AXUIElementCreateApplication(finderPID), Float(point.x), Float(point.y), &hit)
         guard status == .success, let hit else {
             log.debug("Hit test at \(point.x, privacy: .public),\(point.y, privacy: .public) failed: \(status.rawValue, privacy: .public)")
+            if status == .apiDisabled { refused() }
             return (nil, status != .cannotComplete)
         }
         var pid: pid_t = 0
