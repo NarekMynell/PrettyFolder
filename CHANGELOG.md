@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.9
+
+- From macOS 27.3 on, macOS no longer asks whether an app may use Accessibility, so anyone new to PrettyFolder there went without **Set as Icon** and the buttons on folders. **Allow Access to Finder** now opens the right place in System Settings and keeps the steps beside it until it is done. Finder is the only app PrettyFolder has to be allowed to look into.
+- PrettyFolder could miss that it had just been allowed to use Accessibility, and went on asking for it until it was opened again: macOS tells apps about the change before the user has confirmed it with Touch ID, and gives an app that asks just then the old answer from then on.
+- After an update, System Settings could go on showing PrettyFolder as allowed while macOS kept the new version out, and **Allow Accessibility** did nothing. It now takes the old entry off the list first, so that macOS asks again.
+- A USB stick or another slow disk could refuse to be ejected soon after it was connected, because PrettyFolder was going through it for copies of folders. It now lets go of a disk the moment it is ejected.
+- Opening PrettyFolder now always shows its window. When it wasn't running it only started, and with the menu bar icon turned off nothing showed at all.
+- Opened straight from Downloads the first time, PrettyFolder set itself to open at login from the temporary place macOS runs such an app from. That now waits until it is opened from Applications, and it asks to be moved there before anything is turned on.
+- PrettyFolder doesn't follow the pointer while its own menu is open, which could make the menu lag on macOS 27.3.
+- ⌘Q pressed twice no longer cuts off a picture that is being written.
+- Built from source, `make install` no longer leaves the built copy known to macOS, which could then take the Finder menu from it instead of the installed one.
+
 ## 1.3.8
 
 - PrettyFolder now tells you when there's a newer version: a dot on its menu bar icon, and **Download PrettyFolder** in its menu and next to the version behind the gear, which open the release page. Once a day it asks GitHub for the number of the newest version, and nothing about you or your folders is sent. **Check for Updates** behind the gear turns that off. It doesn't update itself: download the new version and replace the old one, as the first time.
