@@ -60,14 +60,16 @@ uninstall:
 	rm -rf "$(INSTALL_DIR)/$(APP_NAME)"
 	@echo "Removed. Your settings and stored pictures are in ~/Library/Application Support/PrettyFolder."
 
-# Built apart from your own copies, ad-hoc signed unless DEVELOPER_ID is set, and kept
-# out of Launch Services so Finder doesn't pick its extension up.
+# Built from scratch and apart from your own copies, ad-hoc signed unless DEVELOPER_ID is set, and kept
+# out of Launch Services so Finder doesn't pick its extension up. Stripped of debug info, which
+# names the folders it was built in; function names stay, so crash reports can be read.
 DIST_DERIVED := build/Dist
 DIST_APP     := $(DIST_DERIVED)/Build/Products/Release/$(APP_NAME)
 
 release:
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release -derivedDataPath $(DIST_DERIVED) \
-		CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build
+		CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+		DEPLOYMENT_POSTPROCESSING=YES STRIP_STYLE=debugging clean build
 	-@$(LSREGISTER) -u "$(abspath $(DIST_APP))" 2>/dev/null
 	-@pluginkit -r "$(abspath $(DIST_APP))/Contents/PlugIns/PrettyFolderFinder.appex" 2>/dev/null
 	./Scripts/package-release.sh "$(DIST_APP)" "$(DIST)"
