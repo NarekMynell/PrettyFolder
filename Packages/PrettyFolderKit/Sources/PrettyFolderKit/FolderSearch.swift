@@ -141,22 +141,27 @@ enum FolderSearch {
 
     /// Goes through whole places, leaving out what has no business being changed, and disks mounted
     /// inside them: another disk is looked at as such, or not at all. One folder is open for a moment
-    /// at a time, and none in between, so a disk can be ejected meanwhile.
+    /// at a time, and none in between, so a disk can be ejected meanwhile (see `DiskReads`).
     static func markedFolders(in places: [URL]) -> [URL] {
         let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .isPackageKey]
         func isToGoThrough(_ item: URL) -> Bool {
             guard let values = try? item.resourceValues(forKeys: Set(keys)) else { return false }
             return values.isDirectory == true && values.isSymbolicLink != true && values.isPackage != true && !isSetApart(item.lastPathComponent)
         }
-        var waiting = places.filter(isToGoThrough)
-        var found = waiting.filter(hasMarker)
-        while let folder = waiting.popLast() {
-            autoreleasepool {
-                let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys, options: [])) ?? []
-                let disk = device(of: folder)
-                for item in items where isToGoThrough(item) && device(of: item) == disk {
-                    if hasMarker(item) { found.append(item) }
-                    waiting.append(item)
+        var found: [URL] = []
+        for place in places where isToGoThrough(place) {
+            guard let mount = DiskReads.mount(of: place), let disk = device(of: place) else { continue }
+            if hasMarker(place) { found.append(place) }
+            var waiting = [place]
+            while let folder = waiting.popLast() {
+                DiskReads.shared.perform(on: mount) {
+                    autoreleasepool {
+                        let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys, options: [])) ?? []
+                        for item in items where isToGoThrough(item) && device(of: item) == disk {
+                            if hasMarker(item) { found.append(item) }
+                            waiting.append(item)
+                        }
+                    }
                 }
             }
         }

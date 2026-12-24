@@ -183,4 +183,22 @@ import Testing
         #expect(found.contains(copy.path))
         disk.detach()
     }
+
+    // The slow kind, where a search is reading a folder nearly all the time.
+    @Test func aDiskCanBeEjectedWhileItIsSearched() throws {
+        let disk = try Disk("ExFAT")
+        for place in 0..<20 {
+            for folder in 0..<20 { _ = try disk.folder("\(place)/\(folder)") }
+        }
+        for _ in 0..<3 {
+            let mount = disk.mount
+            let searching = Thread {
+                while FileManager.default.fileExists(atPath: mount.path) { _ = FolderSearch.markedFolders(in: [mount]) }
+            }
+            searching.start()
+            Thread.sleep(forTimeInterval: 0.2)
+            disk.detach()
+            disk.attach()
+        }
+    }
 }
