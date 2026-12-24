@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     private var isReady = false
     private var queuedCommands: [(FolderCommand, fromOurExtension: Bool)] = []
-    /// Asked for the window before the app was ready.
+    /// Asked for the window before the app was ready, by opening it.
     private var isEditorAskedFor = false
     /// Held for as long as the app runs (see `LibraryLock`).
     private var libraryLock: LibraryLock?
@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if Self.wasOpenedByHand() { isEditorAskedFor = true }
         quitOtherCopies()
         // A copy that was running looks after the folders until it has quit: it may be finishing
         // a write, or asking whether to keep a new default look. Only then does this one start.
@@ -113,16 +114,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             actions.handle(command, fromOurExtension: fromOurExtension)
         }
         queuedCommands.removeAll()
-        if isEditorAskedFor { actions.showEditor() }
 
-        if !settings.hasLaunchedBefore {
+        // The first launch from where the app will stay.
+        if !settings.hasLaunchedBefore, !TemporaryCopy.isRunning {
             // A background helper is expected to start with the Mac; the switch is behind
             // the gear for anyone who'd rather not. The window shows what still needs
             // turning on.
             settings.hasLaunchedBefore = true
             LoginItem.shared.setEnabled(true)
-            actions.showEditor()
+            isEditorAskedFor = true
         }
+        if isEditorAskedFor { actions.showEditor() }
+    }
+
+    /// Whether the user opened the app (from Finder or Spotlight, say), which shows the window. An
+    /// app macOS opens at login is told so in the event it starts with, and the Finder extension
+    /// starts this one with a URL.
+    private static func wasOpenedByHand() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent, event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData)) == nil
     }
 
     /// Draws again the icons that are behind: those an earlier version drew differently, so that
